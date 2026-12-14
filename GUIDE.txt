@@ -1,0 +1,121 @@
+MEDVERSE SETUP AND RUN GUIDE
+============================
+
+Repository
+----------
+https://github.com/manojbeast07-svg/medverse
+
+The source code, tests, documentation, scripts, dependency manifests, and
+Omniverse extension are in the main branch. Large project data and model files
+are published in this release:
+
+https://github.com/manojbeast07-svg/medverse/releases/tag/data-v1
+
+Software requirements
+---------------------
+- Linux
+- Python 3.11
+- uv
+- Node.js 22 or newer
+- npm
+- Git
+- NVIDIA driver with CUDA 13.0 for AI segmentation and RTX features
+- NVIDIA Omniverse Kit 110.4.1 for the optional RTX desktop viewer
+- Google Chrome is optional for browser viewing
+
+Fresh installation
+------------------
+1. Clone the repository:
+
+   git clone https://github.com/manojbeast07-svg/medverse.git
+   cd medverse
+
+2. Install Python dependencies:
+
+   uv venv --python 3.11 .venv
+   uv pip install -r requirements-dev.txt
+
+3. Install and build the browser client:
+
+   cd frontend/heart-explorer
+   npm ci
+   npm run build
+   cd ../..
+
+Restore data and model assets
+-----------------------------
+The release uses encoded asset names so files with the same basename remain
+distinct. GitHub CLI can download the complete data/model bundle:
+
+   mkdir -p .release-assets
+   gh release download data-v1 --dir .release-assets \
+     --pattern 'data__*' --pattern 'models__*'
+
+Restore the original paths:
+
+   for f in .release-assets/data__*; do
+     rel=${f#.release-assets/data__}
+     dest=${rel//__//}
+     mkdir -p "$(dirname "data/$dest")"
+     cp "$f" "data/$dest"
+   done
+
+   for f in .release-assets/models__*; do
+     rel=${f#.release-assets/models__}
+     dest=${rel//__//}
+     mkdir -p "$(dirname "models/$dest")"
+     cp "$f" "models/$dest"
+   done
+
+The release includes the raw scans, processed outputs, presentation files,
+film, logs, catalog, jobs state, secret key, and MONAI model weights/configs.
+Treat the secret key and medical data as private and approved data only.
+
+Run the application
+-------------------
+Start the backend:
+
+   ./scripts/run_backend.sh
+
+The API runs at http://127.0.0.1:8000. Check it with:
+
+   curl http://127.0.0.1:8000/api/health
+
+For browser development instead:
+
+   cd frontend/heart-explorer
+   npm run dev
+
+Optional Omniverse viewer
+-------------------------
+Install the NVIDIA Kit template and build the viewer:
+
+   scripts/omniverse_app.sh install
+   scripts/run_viewer.sh
+
+The viewer requires Omniverse Kit and the NVIDIA RTX software stack. The web
+browser client and backend can run without the optional Omniverse viewer.
+
+Validation
+----------
+Run the backend tests:
+
+   .venv/bin/python -m pytest tests
+
+Run the frontend tests and production build:
+
+   cd frontend/heart-explorer
+   npm test -- --run
+   npm run build
+
+Verified in this repository: 57 backend tests passed, 135 frontend tests
+passed, the frontend production build succeeded, and /api/health returned OK.
+
+Important notes
+---------------
+- The backend is configured for loopback access by default.
+- A GPU is needed for segmentation and RTX features, but not for the basic
+  browser UI and unit tests.
+- The Omniverse checkout is generated locally by the install script and is not
+  committed to the repository.
+- Do not expose data/secret.key or identifiable medical data publicly.
