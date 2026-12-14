@@ -1,0 +1,125 @@
+:root {
+  color-scheme: dark;
+  --bg: #1d1f22;
+  --panel: #27292d;
+  --line: #3a3d43;
+  --field: #33363b;
+  --text: #e4e5e7;
+  --muted: #9a9ea6;
+  --accent: #33618f;
+  --good: #6bd184;
+  --bad: #f07f6e;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.panel {
+  width: 390px;
+  flex: none;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+h1 { margin: 0; font-size: 20px; }
+h2 { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 6px 0; }
+.muted { color: var(--muted); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.row select { flex: 1; min-width: 0; }
+
+button, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 10px;
+}
+button { cursor: pointer; white-space: nowrap; }
+.button-link {
+  color: var(--text);
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 5px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: #5b6068; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.datasets { list-style: none; margin: 0; padding: 0; }
+.datasets button { width: 100%; text-align: left; margin: 3px 0; overflow: hidden; text-overflow: ellipsis; }
+.datasets button.selected, #structures button.selected { background: var(--accent); }
+
+progress { width: 100%; height: 8px; accent-color: #e0b02e; }
+
+.views { display: flex; }
+.views button { border-radius: 0; }
+.views button + button { border-left: 0; }
+.views button:first-child { border-radius: 4px 0 0 4px; }
+.views button:last-child { border-radius: 0 4px 4px 0; }
+.views button.selected { background: var(--accent); }
+
+.slice { position: relative; margin: 6px 0; min-height: 120px; background: #000; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.slice img { display: block; width: 100%; height: auto; }
+.edge { position: absolute; font-size: 12px; font-weight: 600; color: #e0b02e; text-shadow: 0 0 3px #000; pointer-events: none; }
+.edge.left { left: 6px; top: 50%; transform: translateY(-50%); }
+.edge.right { right: 6px; top: 50%; transform: translateY(-50%); }
+.edge.top { top: 3px; left: 50%; transform: translateX(-50%); }
+.edge.bottom { bottom: 3px; left: 50%; transform: translateX(-50%); }
+#slice-index { flex: 1; min-width: 0; }
+#slice-label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+label:has(> input[type="checkbox"]) { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
+
+#structures { width: 100%; border-collapse: collapse; margin: 6px 0; }
+#structures td { padding: 2px 4px; }
+#structures td.volume { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#structures button { width: 100%; text-align: left; padding: 2px 8px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+
+.stage { position: relative; flex: 1; min-width: 0; }
+#view { display: block; width: 100%; height: 100%; }
+
+.overlay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.player {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(29, 31, 34, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.player input { flex: 1; }
+.player span { min-width: 90px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 800px) {
+  body { flex-direction: column; height: auto; }
+  .panel { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .stage { height: 75vh; }
+}

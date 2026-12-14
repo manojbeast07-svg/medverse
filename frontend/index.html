@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedVerse XR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ea4b4f' d='M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.1 4.4 2.6.8-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <aside class="panel">
+    <header>
+      <h1>MedVerse XR</h1>
+      <p id="status" class="muted">Connecting...</p>
+    </header>
+
+    <section>
+      <h2>Dataset browser</h2>
+      <ul id="datasets" class="datasets"></ul>
+      <div class="row">
+        <select id="samples" aria-label="Public sample"></select>
+        <button id="import">Import</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Imaging and AI segmentation</h2>
+      <p id="dataset-name" class="muted">Select or import a dataset.</p>
+      <label class="row">CT volume <select id="files"></select></label>
+      <label class="row">Phases
+        <select id="phases">
+          <option value="all">All cardiac phases (4D)</option>
+          <option value="first">First phase only</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="segment">Run AI segmentation</button>
+        <button id="load">Load 3D scene</button>
+      </div>
+      <progress id="progress" max="1" value="0"></progress>
+      <p id="message" class="muted"></p>
+    </section>
+
+    <section id="slices" hidden>
+      <h2>CT slices</h2>
+      <div class="row">
+        <div id="views" class="views" role="group" aria-label="Slice orientation">
+          <button data-view="axial">Axial</button>
+          <button data-view="coronal">Coronal</button>
+          <button data-view="sagittal">Sagittal</button>
+        </div>
+        <select id="window" aria-label="Window preset"></select>
+      </div>
+      <figure id="slice-figure" class="slice">
+        <img id="slice-image" alt="CT slice">
+        <span id="edge-left" class="edge left"></span>
+        <span id="edge-right" class="edge right"></span>
+        <span id="edge-top" class="edge top"></span>
+        <span id="edge-bottom" class="edge bottom"></span>
+      </figure>
+      <div class="row">
+        <input id="slice-index" type="range" min="0" max="0" step="1" value="0" aria-label="Slice position">
+        <span id="slice-label" class="muted"></span>
+      </div>
+      <div class="row">
+        <label><input id="slice-labels" type="checkbox" checked> AI labels</label>
+        <label><input id="slice-3d" type="checkbox" checked> Show in 3D</label>
+      </div>
+      <p id="slice-message" class="muted"></p>
+    </section>
+
+    <section id="results" hidden>
+      <h2>Segmentation results</h2>
+      <div id="function"></div>
+      <table id="structures"></table>
+      <div class="row">
+        <button id="show-all">Show all</button>
+        <button id="clear-focus">Clear focus</button>
+        <button id="front">Front view</button>
+      </div>
+      <p id="selection"></p>
+      <div class="row">
+        <button id="present-build">Create client presentation</button>
+        <a id="present-open" class="button-link" target="_blank" rel="noopener" hidden>Open presentation</a>
+      </div>
+      <p class="muted">AI segmentation for visualization and research only, not for diagnosis.</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <canvas id="view"></canvas>
+    <p id="viewer-message" class="overlay">Load a 3D scene to explore the anatomy.</p>
+    <div id="player" class="player" hidden>
+      <button id="play">Pause</button>
+      <input id="phase" type="range" min="0" max="0" step="1" value="0" aria-label="Cardiac phase">
+      <span id="phase-label"></span>
+    </div>
+  </main>
+</body>
+</html>

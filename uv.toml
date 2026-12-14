@@ -1,0 +1,4 @@
+[pip]
+# The L40S is a pass-through GPU on driver 580 (CUDA 13.0), so PyTorch
+# packages come from the matching cu130 wheel index; everything else from PyPI.
+torch-backend = "cu130"

@@ -1,0 +1,19 @@
+# systemd user service for the MedVerse XR backend.
+# Install:   systemctl --user link "$PWD/scripts/medverse-backend.service" && systemctl --user enable --now medverse-backend
+# Logs:      journalctl --user -u medverse-backend -f
+# Remove:    systemctl --user disable --now medverse-backend
+[Unit]
+Description=MedVerse XR backend API on 127.0.0.1:8000
+
+[Service]
+# %h is your home folder: change the path if the project is elsewhere.
+WorkingDirectory=%h/Desktop/medx
+ExecStart=%h/Desktop/medx/scripts/run_backend.sh
+# Production settings (README, Production and security), for example:
+# Environment=MEDVERSE_DOCS=0
+# Environment="MEDVERSE_SCAN_COMMAND=clamdscan --fdpass --no-summary {path}"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,19 @@
+# torch resolves from the CUDA 13.0 index configured in uv.toml.
+torch==2.14.1
+monai
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+numpy
+scipy
+pillow
+nibabel
+pydicom
+SimpleITK
+vtk
+usd-core
+requests
+huggingface_hub
+trimesh
+imageio-ffmpeg

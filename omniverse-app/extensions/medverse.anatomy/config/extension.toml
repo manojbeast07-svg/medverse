@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: Copyright (c) 2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# without an express license agreement from NVIDIA CORPORATION or
+# its affiliates is strictly prohibited.
+
+[package]
+title = "MedVerse XR Anatomy"
+version = "0.5.0"  # Semantic Versioning is used: https://semver.org/
+description = "Cardiac CT datasets, AI segmentation and 3D anatomy from the MedVerse XR backend."
+category = "Medical"  # How to categorize this in the Extension Manager
+changelog = "docs/CHANGELOG.md"
+icon = "data/icon.png"  # Icon to show in the Extension Manager
+keywords = ["medical", "anatomy", "segmentation", "ct", "heart"]  # Search keywords for the Extension Manager
+preview_image = "data/preview.png"  # Preview to show in the Extension Manager
+readme  = "docs/README.md"  # Path (relative to the root) or content of readme markdown file for UI
+repository = "https://github.com/NVIDIA-Omniverse/kit-app-template"  # URL of the extension source repository
+
+
+[dependencies]
+"omni.kit.pip_archive" = {}  # Pillow, to decode slice images
+"omni.kit.uiapp" = {}
+"omni.kit.viewport.utility" = {}
+"omni.timeline" = {}
+"omni.ui" = {}
+"omni.usd" = {}
+
+
+[settings]
+# MedVerse XR FastAPI backend (see backend/main.py in the project root).
+exts."medverse.anatomy".backend_url = "http://127.0.0.1:8000"
+# Open the newest segmented scene when the app starts.
+exts."medverse.anatomy".open_latest_scene = true
+
+
+[[python.module]]  # Main python module this extension provides, it will be publicly available as "import medverse.anatomy"
+name = "medverse.anatomy"
+
+
+[documentation]
+pages = [
+    "docs/Overview.md",
+    "docs/CHANGELOG.md",
+]
+
+
+[[test]]
+dependencies = [
+    "omni.kit.test",
+    "omni.kit.ui_test"  # UI testing extension
+]
+
+args = [
+    "--/exts/medverse.anatomy/open_latest_scene=false",
+]

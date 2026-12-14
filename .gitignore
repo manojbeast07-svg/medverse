@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Secrets and this machine's own state: never commit
+.env
+data/secret.key
+data/tokens.json
+data/jobs.json
+data/catalog.json
+data/logs/
+data/films/
+data/uploads/
+
+# Scans, the AI's results and the model's weights: downloaded or made by the pipeline (see README)
+data/raw/*
+data/processed/*
+models/*
+usd/*
+!.gitkeep
+
+# NVIDIA's kit-app-template checkout (its own licence): our app and extension live in
+# omniverse-app/, and scripts/omniverse_app.sh install sets the template up around them
+omniverse/
+
+# The Heart Explorer's dependencies and build
+frontend/heart-explorer/node_modules/
+frontend/heart-explorer/dist/
+
+*.log

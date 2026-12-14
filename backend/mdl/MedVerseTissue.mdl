@@ -1,0 +1,99 @@
+/*
+ * Living tissue for the MedVerse XR showcase scene (backend/showcase.py): NVIDIA's OmniSurface,
+ * with the detail the Heart Explorer page draws in its own shader
+ * (frontend/heart-explorer/src/three/tissue.ts), so ray tracing gets it too:
+ *  - colour mottled by 3D noise, and fine bumps under the wet coat, from each point's resting
+ *    position (primvar "rest"), so the pattern stays on the tissue as the heart beats;
+ *  - on the heart's surface, the yellow fat that lies in its grooves, found by the baked
+ *    occlusion (primvar "openness", 1 where the surface is open);
+ *  - in a heart attack, the starved patch of the main pump's wall, dark and bluish (primvar
+ *    "infarct", 1 where starved, written by the MedVerse extension; 0 without it).
+ * `detail` 0 is plain OmniSurface, as the teaching colours and the glass look want.
+ */
+
+mdl 1.7;
+
+import ::anno::*;
+import ::base::*;
+import ::math::*;
+import ::scene::*;
+import ::state::*;
+import ::OmniSurface::OmniSurfaceBase::*;
+
+// Noise coordinates at the resting position, with a tangent frame from the normal (no UVs needed).
+base::texture_coordinate_info rest_coordinates()
+{
+    float3 normal = state::normal();
+    float3 helper = math::abs(normal.z) < 0.9 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+    float3 tangent_u = math::normalize(math::cross(helper, normal));
+    return base::texture_coordinate_info(
+        position: scene::data_lookup_float3("rest", state::position()),
+        tangent_u: tangent_u,
+        tangent_v: math::cross(normal, tangent_u));
+}
+
+// Noise in -1..1, with features about `size` millimetres across.
+float signed_noise(base::texture_coordinate_info uvw, uniform float size)
+{
+    return 2.0 * base::perlin_noise_texture(uvw: uvw, size: size).mono - 1.0;
+}
+
+export material MedVerseTissue(
+    color diffuse_reflection_color = color(0.3, 0.028, 0.022),
+    float specular_reflection_roughness = 0.4,
+    float coat_weight = 0.7,
+    float coat_roughness = 0.12,
+    float subsurface_weight = 0.5,
+    color subsurface_transmission_color = color(0.66, 0.06, 0.05),
+    color subsurface_scattering_color = color(2.0, 0.6, 0.35),
+    float subsurface_scale = 1.0,
+    uniform bool enable_opacity = false,
+    float geometry_opacity = 1.0,
+    float emission_weight = 0.0,
+    color emission_color = color(0.0),
+    float emission_intensity = 1.0,
+    uniform bool enable_specular_transmission = false,
+    float specular_transmission_weight = 0.0,
+    color specular_transmission_color = color(1.0),
+    float specular_transmission_scattering_depth = 0.0,
+    uniform float specular_transmission_dispersion_abbe = 0.0,
+    uniform bool thin_walled = false,
+    // Uniform, as the noise functions need their strength fixed for the whole material.
+    uniform float detail = 1.0 [[ anno::description("0: plain OmniSurface; 1: the page's tissue detail") ]],
+    uniform float bump = 0.5 [[ anno::description("How strongly the fine bumps tilt the surface") ]],
+    float fat = 0.0 [[ anno::description("1: yellow fat in the grooves, as on the heart's surface") ]],
+    color fat_color = color(0.745, 0.509, 0.168),
+    color starved_color = color(0.11, 0.05, 0.13)
+)
+= let {
+    base::texture_coordinate_info uvw = rest_coordinates();
+    float large = signed_noise(uvw, 14.0);
+    float fine = signed_noise(uvw, 3.5);
+    float groove = 1.0 - math::smoothstep(0.8, 0.97, scene::data_lookup_float("openness", 1.0));
+    float fatness = detail * fat * math::smoothstep(0.32, 0.75, groove + 0.32 * large + 0.12 * fine);
+    color mottled = diffuse_reflection_color * (1.0 + detail * (0.1 * fine + 0.06 * large - 0.1));
+    float starved = math::clamp(scene::data_lookup_float("infarct", 0.0), 0.0, 1.0);
+    color albedo = math::lerp(math::lerp(mottled, fat_color * (0.9 + 0.15 * fine), 0.9 * fatness), starved_color, 0.9 * starved);
+    float3 bumped = base::perlin_noise_bump_texture(uvw: uvw, factor: detail * bump, size: 3.3);
+} in ::OmniSurface::OmniSurfaceBase::OmniSurfaceBase(
+    diffuse_reflection_color: albedo,
+    specular_reflection_roughness: math::lerp(specular_reflection_roughness, 0.55, fatness),
+    coat_weight: coat_weight,
+    coat_roughness: coat_roughness,
+    subsurface_weight: subsurface_weight,
+    subsurface_transmission_color: math::lerp(subsurface_transmission_color, starved_color * 2.0, starved),
+    subsurface_scattering_color: subsurface_scattering_color,
+    subsurface_scale: subsurface_scale,
+    enable_opacity: enable_opacity,
+    geometry_opacity: geometry_opacity,
+    emission_weight: emission_weight,
+    emission_color: emission_color,
+    emission_intensity: emission_intensity,
+    enable_specular_transmission: enable_specular_transmission,
+    specular_transmission_weight: specular_transmission_weight,
+    specular_transmission_color: specular_transmission_color,
+    specular_transmission_scattering_depth: specular_transmission_scattering_depth,
+    specular_transmission_dispersion_abbe: specular_transmission_dispersion_abbe,
+    thin_walled: thin_walled,
+    geometry_normal: bumped
+);
